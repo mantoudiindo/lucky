@@ -44,21 +44,22 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    /* 手機版懸浮按鈕固定在底部，電腦版固定在右側正中間 */
+    /* 手機版懸浮按鈕固定在底部置中（輕巧膠囊），電腦版固定在右側正中間 */
     #floatingLink {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
+      bottom: 18px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
       z-index: 9999;
       flex-direction: row;
-      padding: 14px 20px;
+      padding: 11px 22px;
       border-radius: 9999px;
+      white-space: nowrap;
     }
     #floatingLink .floating-text {
       writing-mode: horizontal-tb;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
     }
     @media (min-width: 768px) {
       #floatingLink {
@@ -196,7 +197,7 @@
           type="text"
           inputmode="search"
           autocomplete="off"
-          placeholder="輸入社群名稱 或 蝦皮帳號 或 訂單後 4 碼 查看有沒有中獎！"
+          placeholder="輸入社群名稱或蝦皮帳號查詢"
           class="w-full rounded-2xl border-2 border-[#E6DCF8] bg-[#FAF7FE] py-4 pl-12 pr-14 text-base font-medium text-slate-800 placeholder-slate-400 transition-all duration-200 focus:border-[#9B7EDE] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#9B7EDE]/15 sm:text-lg"
         />
         <!-- Clear Button -->
@@ -262,7 +263,7 @@
       </div>
 
       <!-- Mobile Card View (below md) -->
-      <div id="cardContainer" class="grid grid-cols-1 gap-4 md:hidden">
+      <div id="cardContainer" class="grid grid-cols-1 gap-3 md:hidden">
         <!-- Cards injected by JS -->
       </div>
 
@@ -494,27 +495,27 @@
       // 1. 直接匹配打碼後的完整文字（含輸入訂單後 4 碼、前 6 碼）
       if (
         winner.social.toLowerCase().includes(q) ||
+    // 核心搜尋：精準比對 + 頭尾符合的模糊比對（避免單一字元亂配對）
+    const matchesQuery = (winner, rawQuery) => {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return true;
+
+      // 1. 直接包含關鍵字（適合輸入訂單後 4 碼、完整或部分未遮罩文字）
+      if (
+        winner.social.toLowerCase().includes(q) ||
         winner.shopee.toLowerCase().includes(q) ||
         winner.orderId.toLowerCase().includes(q)
       ) {
         return true;
       }
 
-      // 2. 頭尾模糊比對（讓粉絲直接輸入完整原名或帳號也能找到）
+      // 2. 頭尾完全符合的模糊比對（適合粉絲輸入完整社群名稱、蝦皮帳號或訂單編號）
       if (
         winner.socialRegex.test(q) ||
         winner.shopeeRegex.test(q) ||
         winner.orderRegex.test(q)
       ) {
         return true;
-      }
-
-      // 3. 部分片段比對（長度 >= 2 時，檢查查詢字是否包含該筆資料的所有未遮罩頭尾片段）
-      if (q.length >= 2) {
-        const hasAllParts = (parts) => parts.length > 0 && parts.every((p) => q.includes(p));
-        if (hasAllParts(winner.socialParts) || hasAllParts(winner.shopeeParts)) {
-          return true;
-        }
       }
 
       return false;
@@ -569,34 +570,34 @@
           )
           .join('');
 
-        // 手機卡片 HTML（放大字體與對比度）
+        // 手機卡片 HTML（緊湊左右雙欄排版，清爽不佔空間）
         cardContainer.innerHTML = filtered
           .map(
             (w) => `
-          <article class="rounded-2xl bg-white p-5 shadow-card border border-[#EAE0FA] animate-fade-in">
-            <div class="mb-3.5 flex items-center justify-between gap-2">
-              <span class="inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-bold ${getPrizeBadgeClass(w.prize)}">
+          <article class="rounded-2xl bg-white p-3.5 shadow-card border border-[#EAE0FA] animate-fade-in">
+            <div class="mb-2.5 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${getPrizeBadgeClass(w.prize)}">
                 ${escapeHtml(w.prize)}
               </span>
-              <span class="rounded-full bg-[#F3ECFD] px-3 py-1 text-sm font-bold text-[#7C5DC4]">
+              <span class="rounded-full bg-[#F3ECFD] px-2.5 py-0.5 text-xs font-bold text-[#7C5DC4]">
                 #${String(w.index).padStart(3, '0')}
               </span>
             </div>
-            <div class="grid grid-cols-1 gap-3 text-base mb-3.5 sm:grid-cols-2">
-              <div class="rounded-xl bg-[#FAF7FE] px-4 py-3">
-                <div class="text-xs font-bold text-slate-500 mb-1">社群名稱</div>
-                <div class="text-lg font-bold text-slate-800 break-words">${escapeHtml(w.social)}</div>
+            <div class="grid grid-cols-2 gap-2 mb-2.5">
+              <div class="rounded-xl bg-[#FAF7FE] px-3 py-2 min-w-0">
+                <div class="text-[11px] font-bold text-slate-400 mb-0.5">社群名稱</div>
+                <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(w.social)}</div>
               </div>
-              <div class="rounded-xl bg-[#FAF7FE] px-4 py-3">
-                <div class="text-xs font-bold text-slate-500 mb-1">蝦皮名稱</div>
-                <div class="text-lg font-bold text-slate-700 break-all">${escapeHtml(w.shopee)}</div>
+              <div class="rounded-xl bg-[#FAF7FE] px-3 py-2 min-w-0">
+                <div class="text-[11px] font-bold text-slate-400 mb-0.5">蝦皮名稱</div>
+                <div class="text-sm font-bold text-slate-700 truncate">${escapeHtml(w.shopee)}</div>
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-dashed border-[#EDE6FA]">
-              <span class="inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-base font-extrabold tracking-wider ${getOrderBadgeClass(w.status)}">
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-dashed border-[#EDE6FA]">
+              <span class="inline-flex items-center rounded-lg px-2.5 py-1 font-mono text-xs font-extrabold tracking-wide ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
               </span>
-              <span class="text-sm font-medium text-slate-500">${escapeHtml(w.time)}</span>
+              <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap">${escapeHtml(w.time)}</span>
             </div>
           </article>
         `
