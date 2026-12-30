@@ -216,7 +216,7 @@
 
       <!-- Filter Tabs -->
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div id="filterTabs" class="flex flex-wrap gap-2.5" role="tablist" aria-label="獎項篩選">
+        <div id="filterTabs" class="flex flex-wrap justify-center gap-2.5 sm:justify-start" role="tablist" aria-label="獎項篩選">
           <button
             type="button"
             data-filter="ALL"
@@ -251,10 +251,10 @@
             <thead>
               <tr class="bg-[#F3ECFD] text-[#5E42A6]">
                 <th class="w-24 px-4 py-5 text-center font-bold">編號</th>
-                <th class="px-4 py-5 font-bold">獎項名稱</th>
+                <th class="px-4 py-5 text-center font-bold">獎項名稱</th>
                 <th class="px-4 py-5 font-bold">社群名稱</th>
                 <th class="px-4 py-5 font-bold">蝦皮名稱</th>
-                <th class="px-4 py-5 font-bold">中獎訂單編號</th>
+                <th class="px-4 py-5 text-center font-bold">中獎訂單編號</th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y divide-[#F1EBF9]">
@@ -530,21 +530,21 @@
         tableWrapper.classList.add('hidden', 'md:block');
         cardContainer.classList.remove('hidden');
 
-        // 桌機表格 HTML
+        // 桌機表格 HTML（獎項與訂單編號皆已置中）
         tableBody.innerHTML = filtered
           .map(
             (w) => `
           <tr class="transition-colors hover:bg-[#FAF6FE]">
             <td class="px-4 py-5 text-center text-xl font-bold text-[#8E70D4]">#${String(w.index).padStart(3, '0')}</td>
-            <td class="px-4 py-5 whitespace-nowrap">
-              <span class="inline-flex items-center rounded-full px-4 py-2 text-lg font-bold ${getPrizeBadgeClass(w.prize)}">
+            <td class="px-4 py-5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center justify-center rounded-full px-4 py-2 text-lg font-bold ${getPrizeBadgeClass(w.prize)}">
                 ${escapeHtml(w.prize)}
               </span>
             </td>
             <td class="px-4 py-5 text-2xl font-bold text-slate-800">${escapeHtml(w.social)}</td>
             <td class="px-4 py-5 text-xl font-bold text-slate-700 break-all">${escapeHtml(w.shopee)}</td>
-            <td class="px-4 py-5 whitespace-nowrap">
-              <span class="inline-flex items-center rounded-xl px-4 py-2 font-mono text-xl font-extrabold tracking-wider ${getOrderBadgeClass(w.status)}">
+            <td class="px-4 py-5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center justify-center rounded-xl px-4 py-2 font-mono text-xl font-extrabold tracking-wider ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
               </span>
             </td>
@@ -553,7 +553,7 @@
           )
           .join('');
 
-        // 手機卡片 HTML
+        // 手機卡片 HTML（訂單編號置中）
         cardContainer.innerHTML = filtered
           .map(
             (w) => `
@@ -576,8 +576,8 @@
                 <div class="text-lg font-bold text-slate-700 break-all leading-snug">${escapeHtml(w.shopee)}</div>
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-start gap-2 pt-3 border-t border-dashed border-[#EDE6FA]">
-              <span class="inline-flex items-center rounded-xl px-3.5 py-2 font-mono text-lg font-extrabold tracking-wide ${getOrderBadgeClass(w.status)}">
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-3 border-t border-dashed border-[#EDE6FA]">
+              <span class="inline-flex items-center justify-center rounded-xl px-3.5 py-2 font-mono text-lg font-extrabold tracking-wide ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
               </span>
             </div>
