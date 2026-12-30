@@ -44,6 +44,7 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
+
     /* 手機版懸浮按鈕固定在底部置中（輕巧膠囊），電腦版固定在右側正中間 */
     #floatingLink {
       position: fixed;
@@ -53,7 +54,7 @@
       transform: translateX(-50%);
       z-index: 9999;
       flex-direction: row;
-      padding: 11px 22px;
+      padding: 12px 24px;
       border-radius: 9999px;
       white-space: nowrap;
     }
@@ -111,31 +112,31 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
-  <div class="mx-auto w-full max-w-5xl px-3.5 py-5 sm:px-6 sm:py-10 lg:px-8">
+  <div class="mx-auto w-full max-w-6xl px-3.5 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
     <header class="mb-4 rounded-3xl bg-white/95 p-5 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-9 border border-[#EAE0FA]">
       <h1 class="mb-2.5 text-2xl font-bold leading-snug tracking-tight text-[#593E99] sm:text-4xl md:text-5xl">
         <span class="block">🎉 饅頭20.27中獎名單</span>
         <span class="mt-1 block text-xl sm:text-3xl md:text-4xl">✨加碼30位小確幸</span>
       </h1>
-      <p class="text-sm font-medium text-slate-600 sm:text-lg">
-        恭喜以下 <span class="mx-1 inline-block rounded-full bg-[#EDE6FA] px-2.5 py-0.5 font-bold text-[#7C5DC4]">共 100 位幸運兒</span>！感謝大家的熱情參與 🤍
+      <p class="text-base font-medium text-slate-600 sm:text-xl">
+        恭喜以下 <span class="mx-1 inline-block rounded-full bg-[#EDE6FA] px-3 py-0.5 font-bold text-[#7C5DC4]">共 100 位幸運兒</span>！感謝大家的熱情參與 🤍
       </p>
     </header>
 
     <!-- Claim Rules Notice Banner (Green / Yellow Order ID Legend) -->
     <section class="mb-4 rounded-3xl border-2 border-[#E2D6FA] bg-white p-4 shadow-soft sm:mb-7 sm:p-6">
-      <div class="flex flex-col items-center justify-center gap-2 text-center text-sm font-bold leading-relaxed text-slate-700 sm:flex-row sm:flex-wrap sm:gap-3 sm:text-lg">
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
+      <div class="flex flex-col items-center justify-center gap-2.5 text-center text-base font-bold leading-relaxed text-slate-700 sm:flex-row sm:flex-wrap sm:gap-3 sm:text-xl">
+        <div class="flex flex-wrap items-center justify-center gap-2">
           <span>📌 訂單編號</span>
-          <span class="inline-flex items-center rounded-lg border-2 border-[#B9E2C0] bg-[#E3F5E6] px-2.5 py-0.5 text-sm font-extrabold text-[#216330] sm:rounded-xl sm:px-3.5 sm:py-1 sm:text-lg">
+          <span class="inline-flex items-center rounded-lg border-2 border-[#B9E2C0] bg-[#E3F5E6] px-3 py-0.5 text-base font-extrabold text-[#216330] sm:rounded-xl sm:px-4 sm:py-1 sm:text-xl">
             綠色底
           </span>
           <span>可以來找我領蝦蝦</span>
         </div>
         <span class="hidden text-slate-300 sm:inline">｜</span>
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
-          <span class="inline-flex items-center rounded-lg border-2 border-[#F2D88E] bg-[#FEF4CC] px-2.5 py-0.5 text-sm font-extrabold text-[#7D5808] sm:rounded-xl sm:px-3.5 sm:py-1 sm:text-lg">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="inline-flex items-center rounded-lg border-2 border-[#F2D88E] bg-[#FEF4CC] px-3 py-0.5 text-base font-extrabold text-[#7D5808] sm:rounded-xl sm:px-4 sm:py-1 sm:text-xl">
             黃色底
           </span>
           <span>要完成訂單再來找我領喔</span>
@@ -145,13 +146,13 @@
 
     <!-- Claim Reminder Card (領獎小小叮嚀) -->
     <section class="mb-4 rounded-3xl border-2 border-[#F8DCE6] bg-[#FFF9FB] p-4 text-center shadow-soft sm:mb-7 sm:p-6">
-      <h2 class="mb-1.5 text-base font-bold text-[#B84A62] sm:text-xl">
+      <h2 class="mb-1.5 text-lg font-bold text-[#B84A62] sm:text-2xl">
         ✨【領獎小小叮嚀】✨
       </h2>
-      <p class="mb-3 text-sm font-medium text-slate-700 sm:text-lg">
+      <p class="mb-3 text-base font-medium text-slate-700 sm:text-xl">
         人潮眾多請稍等一下～只要我在線上都能領獎喔！🥰
       </p>
-      <div class="inline-flex w-full max-w-md flex-col gap-1.5 rounded-2xl border border-[#F8DCE6] bg-white px-4 py-3 text-left text-sm font-bold text-slate-700 sm:w-auto sm:max-w-none sm:px-5 sm:text-lg">
+      <div class="inline-flex w-full max-w-md flex-col gap-2 rounded-2xl border border-[#F8DCE6] bg-white px-4 py-3.5 text-left text-base font-bold text-slate-700 sm:w-auto sm:max-w-none sm:px-6 sm:text-xl">
         <div>🔸 必做任務：先幫我按下「完成訂單」✅</div>
         <div>🔸 領獎期限：2027/1/30 前（過期就不補發囉）</div>
       </div>
@@ -160,13 +161,13 @@
     <!-- Draw Video Proof Section (公平抽獎錄影見證) -->
     <section class="mb-6 rounded-3xl border border-[#EAE0FA] bg-white/95 p-4 shadow-soft sm:mb-7 sm:p-5">
       <div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-        <span class="text-base font-bold text-[#5E42A6] sm:text-lg">🎥 公平抽獎錄影見證：</span>
+        <span class="text-lg font-bold text-[#5E42A6] sm:text-xl">🎥 公平抽獎錄影見證：</span>
         <div class="flex flex-wrap justify-center gap-2.5">
           <a
             href="https://streamable.com/p8yms3"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-full border border-[#F8D0D8] bg-[#FDECEF] px-4 py-2 text-sm font-bold text-[#B84A62] transition hover:bg-[#FADBE2] active:scale-95 sm:text-base"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#F8D0D8] bg-[#FDECEF] px-5 py-2.5 text-base font-bold text-[#B84A62] transition hover:bg-[#FADBE2] active:scale-95 sm:text-lg"
           >
             ▶️ 觀看 20.27蝦 抽獎影片
           </a>
@@ -174,7 +175,7 @@
             href="https://streamable.com/9b6aw4"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-full border border-[#FBE0C3] bg-[#FFF3E6] px-4 py-2 text-sm font-bold text-[#B5651D] transition hover:bg-[#FCE6CE] active:scale-95 sm:text-base"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#FBE0C3] bg-[#FFF3E6] px-5 py-2.5 text-base font-bold text-[#B5651D] transition hover:bg-[#FCE6CE] active:scale-95 sm:text-lg"
           >
             ▶️ 觀看 加碼30位小確幸 抽獎影片
           </a>
@@ -198,14 +199,14 @@
           inputmode="search"
           autocomplete="off"
           placeholder="輸入社群名稱或蝦皮帳號查詢"
-          class="w-full rounded-2xl border-2 border-[#E6DCF8] bg-[#FAF7FE] py-4 pl-12 pr-14 text-base font-medium text-slate-800 placeholder-slate-400 transition-all duration-200 focus:border-[#9B7EDE] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#9B7EDE]/15 sm:text-lg"
+          class="w-full rounded-2xl border-2 border-[#E6DCF8] bg-[#FAF7FE] py-4 pl-12 pr-14 text-lg font-medium text-slate-800 placeholder-slate-400 transition-all duration-200 focus:border-[#9B7EDE] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#9B7EDE]/15 sm:text-xl"
         />
         <!-- Clear Button -->
         <button
           id="clearBtn"
           type="button"
           aria-label="清除搜尋"
-          class="hidden absolute inset-y-0 right-3 my-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#EDE6FA] text-xl font-bold text-[#7C5DC4] transition hover:bg-[#9B7EDE] hover:text-white active:scale-95"
+          class="hidden absolute inset-y-0 right-3 my-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE6FA] text-2xl font-bold text-[#7C5DC4] transition hover:bg-[#9B7EDE] hover:text-white active:scale-95"
         >
           ×
         </button>
@@ -217,21 +218,21 @@
           <button
             type="button"
             data-filter="ALL"
-            class="tab-btn rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 sm:text-base bg-[#9B7EDE] text-white shadow-sm"
+            class="tab-btn rounded-full px-5 py-2.5 text-base font-bold transition-all duration-200 sm:text-lg bg-[#9B7EDE] text-white shadow-sm"
           >
             全部名單 <span class="ml-1 opacity-90">(100)</span>
           </button>
           <button
             type="button"
             data-filter="🧧 新年開運20.27蝦"
-            class="tab-btn rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 sm:text-base bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]"
+            class="tab-btn rounded-full px-5 py-2.5 text-base font-bold transition-all duration-200 sm:text-lg bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]"
           >
             🧧 新年開運20.27蝦 <span class="ml-1 opacity-80">(70)</span>
           </button>
           <button
             type="button"
             data-filter="🧧 新年暖心小紅包"
-            class="tab-btn rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 sm:text-base bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]"
+            class="tab-btn rounded-full px-5 py-2.5 text-base font-bold transition-all duration-200 sm:text-lg bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]"
           >
             🧧 新年暖心小紅包 <span class="ml-1 opacity-80">(30)</span>
           </button>
@@ -244,15 +245,15 @@
       <!-- Desktop Table View (md and up) -->
       <div id="tableWrapper" class="hidden overflow-hidden rounded-3xl bg-white shadow-soft border border-[#EAE0FA] md:block">
         <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left text-base">
+          <table class="w-full border-collapse text-left text-lg">
             <thead>
               <tr class="bg-[#F3ECFD] text-[#5E42A6]">
-                <th class="w-20 px-4 py-4 text-center font-bold">編號</th>
-                <th class="px-4 py-4 font-bold">獎項名稱</th>
-                <th class="px-4 py-4 font-bold">社群名稱</th>
-                <th class="px-4 py-4 font-bold">蝦皮名稱</th>
-                <th class="px-4 py-4 font-bold">中獎訂單編號</th>
-                <th class="px-4 py-4 font-bold">中獎時間</th>
+                <th class="w-24 px-4 py-5 text-center font-bold">編號</th>
+                <th class="px-4 py-5 font-bold">獎項名稱</th>
+                <th class="px-4 py-5 font-bold">社群名稱</th>
+                <th class="px-4 py-5 font-bold">蝦皮名稱</th>
+                <th class="px-4 py-5 font-bold">中獎訂單編號</th>
+                <th class="px-4 py-5 font-bold">中獎時間</th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y divide-[#F1EBF9]">
@@ -263,7 +264,7 @@
       </div>
 
       <!-- Mobile Card View (below md) -->
-      <div id="cardContainer" class="grid grid-cols-1 gap-3 md:hidden">
+      <div id="cardContainer" class="grid grid-cols-1 gap-4 md:hidden">
         <!-- Cards injected by JS -->
       </div>
 
@@ -273,14 +274,14 @@
         class="hidden rounded-3xl bg-white px-6 py-14 text-center shadow-soft border border-[#EAE0FA] animate-fade-in"
       >
         <div class="mb-3 text-6xl">🐰</div>
-        <h2 class="mb-2 text-xl font-bold text-[#5E42A6]">找不到符合的中獎紀錄</h2>
-        <p class="mb-6 text-base text-slate-600">
+        <h2 class="mb-2 text-2xl font-bold text-[#5E42A6]">找不到符合的中獎紀錄</h2>
+        <p class="mb-6 text-lg text-slate-600">
           試著輸入更短的關鍵字（例如訂單後 4 碼），或確認有沒有切換到正確的獎項分類喔！
         </p>
         <button
           id="resetBtn"
           type="button"
-          class="rounded-full bg-[#9B7EDE] px-7 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#7C5DC4] active:scale-95"
+          class="rounded-full bg-[#9B7EDE] px-8 py-3.5 text-lg font-bold text-white shadow-sm transition hover:bg-[#7C5DC4] active:scale-95"
         >
           顯示全部名單
         </button>
@@ -289,11 +290,12 @@
 
     <!-- Footer -->
     <footer class="mt-8 pb-24 text-center sm:pb-8">
-      <p class="text-xs font-medium text-slate-500 sm:text-sm">
+      <p class="text-sm font-medium text-slate-500 sm:text-base">
         © 2026 饅頭直播間 ‧ 本名單已進行隱私遮罩處理，網頁不含任何原始個資
       </p>
     </footer>
   </div>
+
   <!-- Floating Action Link Button (手機版貼底橫條 / 電腦版固定在右側正中間) -->
   <a
     id="floatingLink"
@@ -441,10 +443,6 @@
         socialRegex: buildMaskedRegex(social),
         shopeeRegex: buildMaskedRegex(shopee),
         orderRegex: buildMaskedRegex(orderId),
-        // 拆解出未被遮罩的頭尾片段，方便部分輸入也能比對
-        socialParts: social.toLowerCase().split(/\*+/).filter(Boolean),
-        shopeeParts: shopee.toLowerCase().split(/\*+/).filter(Boolean),
-        orderParts: orderId.toLowerCase().split(/\*+/).filter(Boolean),
       };
     });
 
@@ -461,7 +459,6 @@
     const tableBody = document.getElementById('tableBody');
     const cardContainer = document.getElementById('cardContainer');
     const emptyState = document.getElementById('emptyState');
-    const resultCount = document.getElementById('resultCount');
 
     // HTML 跳脫防 XSS
     const escapeHtml = (str) =>
@@ -487,7 +484,7 @@
         : 'bg-[#E3F5E6] text-[#216330] border-2 border-[#B9E2C0]';
     };
 
-    // 核心搜尋：精準比對 + 頭尾符合的模糊比對（避免單一字元亂配對）
+    // 核心搜尋：精準比對 + 頭尾符合的模糊比對（已移除重複宣告）
     const matchesQuery = (winner, rawQuery) => {
       const q = rawQuery.trim().toLowerCase();
       if (!q) return true;
@@ -513,7 +510,7 @@
       return false;
     };
 
-    // 渲染名單
+    // 渲染名單（全面放大桌機版表格與手機版卡片字體）
     const render = () => {
       try {
         const q = searchQuery.trim();
@@ -523,8 +520,6 @@
           const matchPrize = activeFilter === 'ALL' || w.prize === activeFilter;
           return matchPrize && matchesQuery(w, q);
         });
-
-        if (resultCount) resultCount.textContent = filtered.length;
 
         if (filtered.length === 0) {
           tableWrapper.classList.add('hidden');
@@ -538,58 +533,58 @@
         tableWrapper.classList.add('hidden', 'md:block');
         cardContainer.classList.remove('hidden');
 
-        // 桌機表格 HTML（放大字體與對比度）
+        // 桌機表格 HTML（明顯放大字級與行距，閱讀超清晰）
         tableBody.innerHTML = filtered
           .map(
             (w) => `
           <tr class="transition-colors hover:bg-[#FAF6FE]">
-            <td class="px-4 py-4 text-center text-base font-bold text-[#8E70D4]">#${String(w.index).padStart(3, '0')}</td>
-            <td class="px-4 py-4 whitespace-nowrap">
-              <span class="inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-bold ${getPrizeBadgeClass(w.prize)}">
+            <td class="px-4 py-5 text-center text-lg font-bold text-[#8E70D4]">#${String(w.index).padStart(3, '0')}</td>
+            <td class="px-4 py-5 whitespace-nowrap">
+              <span class="inline-flex items-center rounded-full px-4 py-1.5 text-base font-bold ${getPrizeBadgeClass(w.prize)}">
                 ${escapeHtml(w.prize)}
               </span>
             </td>
-            <td class="px-4 py-4 text-lg font-bold text-slate-800">${escapeHtml(w.social)}</td>
-            <td class="px-4 py-4 text-base font-bold text-slate-700 break-all">${escapeHtml(w.shopee)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">
-              <span class="inline-flex items-center rounded-xl px-3 py-1.5 font-mono text-base font-extrabold tracking-wider ${getOrderBadgeClass(w.status)}">
+            <td class="px-4 py-5 text-xl font-bold text-slate-800">${escapeHtml(w.social)}</td>
+            <td class="px-4 py-5 text-lg font-bold text-slate-700 break-all">${escapeHtml(w.shopee)}</td>
+            <td class="px-4 py-5 whitespace-nowrap">
+              <span class="inline-flex items-center rounded-xl px-3.5 py-2 font-mono text-lg font-extrabold tracking-wider ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
               </span>
             </td>
-            <td class="px-4 py-4 text-sm font-medium text-slate-500 whitespace-nowrap">${escapeHtml(w.time)}</td>
+            <td class="px-4 py-5 text-base font-medium text-slate-500 whitespace-nowrap">${escapeHtml(w.time)}</td>
           </tr>
         `
           )
           .join('');
 
-        // 手機卡片 HTML（緊湊左右雙欄排版，清爽不佔空間）
+        // 手機卡片 HTML（放大字級，保持乾淨俐落的左右雙欄）
         cardContainer.innerHTML = filtered
           .map(
             (w) => `
-          <article class="rounded-2xl bg-white p-3.5 shadow-card border border-[#EAE0FA] animate-fade-in">
-            <div class="mb-2.5 flex items-center justify-between gap-2">
-              <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${getPrizeBadgeClass(w.prize)}">
+          <article class="rounded-2xl bg-white p-4 shadow-card border border-[#EAE0FA] animate-fade-in">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-bold ${getPrizeBadgeClass(w.prize)}">
                 ${escapeHtml(w.prize)}
               </span>
-              <span class="rounded-full bg-[#F3ECFD] px-2.5 py-0.5 text-xs font-bold text-[#7C5DC4]">
+              <span class="rounded-full bg-[#F3ECFD] px-3 py-1 text-sm font-bold text-[#7C5DC4]">
                 #${String(w.index).padStart(3, '0')}
               </span>
             </div>
-            <div class="grid grid-cols-2 gap-2 mb-2.5">
-              <div class="rounded-xl bg-[#FAF7FE] px-3 py-2 min-w-0">
-                <div class="text-[11px] font-bold text-slate-400 mb-0.5">社群名稱</div>
-                <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(w.social)}</div>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <div class="rounded-xl bg-[#FAF7FE] px-3.5 py-2.5 min-w-0">
+                <div class="text-xs font-bold text-slate-400 mb-1">社群名稱</div>
+                <div class="text-lg font-bold text-slate-800 break-all leading-snug">${escapeHtml(w.social)}</div>
               </div>
-              <div class="rounded-xl bg-[#FAF7FE] px-3 py-2 min-w-0">
-                <div class="text-[11px] font-bold text-slate-400 mb-0.5">蝦皮名稱</div>
-                <div class="text-sm font-bold text-slate-700 truncate">${escapeHtml(w.shopee)}</div>
+              <div class="rounded-xl bg-[#FAF7FE] px-3.5 py-2.5 min-w-0">
+                <div class="text-xs font-bold text-slate-400 mb-1">蝦皮名稱</div>
+                <div class="text-base font-bold text-slate-700 break-all leading-snug">${escapeHtml(w.shopee)}</div>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-dashed border-[#EDE6FA]">
-              <span class="inline-flex items-center rounded-lg px-2.5 py-1 font-mono text-xs font-extrabold tracking-wide ${getOrderBadgeClass(w.status)}">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-dashed border-[#EDE6FA]">
+              <span class="inline-flex items-center rounded-xl px-3 py-1.5 font-mono text-base font-extrabold tracking-wide ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
               </span>
-              <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap">${escapeHtml(w.time)}</span>
+              <span class="text-xs font-medium text-slate-500 whitespace-nowrap">${escapeHtml(w.time)}</span>
             </div>
           </article>
         `
@@ -607,10 +602,10 @@
         const isActive = btn.dataset.filter === activeFilter;
         if (isActive) {
           btn.className =
-            'tab-btn rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 sm:text-base bg-[#9B7EDE] text-white shadow-sm';
+            'tab-btn rounded-full px-5 py-2.5 text-base font-bold transition-all duration-200 sm:text-lg bg-[#9B7EDE] text-white shadow-sm';
         } else {
           btn.className =
-            'tab-btn rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 sm:text-base bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]';
+            'tab-btn rounded-full px-5 py-2.5 text-base font-bold transition-all duration-200 sm:text-lg bg-[#F4EEFC] text-[#6D50B0] hover:bg-[#E7DDF8]';
         }
       });
     };
