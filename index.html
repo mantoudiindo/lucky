@@ -487,14 +487,6 @@
         : 'bg-[#E3F5E6] text-[#216330] border-2 border-[#B9E2C0]';
     };
 
-    // 核心搜尋：頭尾模糊比對 + 部分關鍵字比對
-    const matchesQuery = (winner, rawQuery) => {
-      const q = rawQuery.trim().toLowerCase();
-      if (!q) return true;
-
-      // 1. 直接匹配打碼後的完整文字（含輸入訂單後 4 碼、前 6 碼）
-      if (
-        winner.social.toLowerCase().includes(q) ||
     // 核心搜尋：精準比對 + 頭尾符合的模糊比對（避免單一字元亂配對）
     const matchesQuery = (winner, rawQuery) => {
       const q = rawQuery.trim().toLowerCase();
