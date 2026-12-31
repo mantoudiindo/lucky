@@ -6,6 +6,8 @@
   <title>🎉 饅頭20.27中獎名單✨加碼30位小確幸</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 滿版慶祝彩帶特效 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,7 +82,7 @@
       }
     }
 
-    /* 左上角懸浮 GIF 動畫（跟著螢幕滑動，不擋點擊） */
+    /* 左側懸浮 GIF 動畫（彩帶結束後淡入出現，位置與大小不變） */
     @keyframes floatTopLeft {
       0%, 100% {
         transform: translateY(0px) rotate(-2deg);
@@ -98,8 +100,16 @@
       height: auto;
       z-index: 9998;
       pointer-events: none; /* 不擋到點擊與滑動 */
-      animation: floatTopLeft 3s ease-in-out infinite;
+      opacity: 0;     /* 一開始先隱藏 */
+      transform: scale(0.85);
+      transition: opacity 0.6s ease, transform 0.6s ease; /* 出現時的淡入放大動畫 */
       filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.2));
+    }
+
+    #floatingAngpao.show {
+      opacity: 1;
+      transform: scale(1);
+      animation: floatTopLeft 3s ease-in-out infinite; /* 出現後開始上下飄浮搖擺 */
     }
 
     @media (min-width: 768px) {
@@ -143,7 +153,7 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
-  <!-- 左上角懸浮動畫 -->
+  <!-- 左側懸浮動畫（彩帶結束後淡入） -->
   <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
 
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
@@ -665,6 +675,59 @@
 
     // 初始渲染
     render();
+
+    // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，再讓左側 GIF 淡入出現）
+    const playCelebration = () => {
+      const angpao = document.getElementById('floatingAngpao');
+      const showAngpao = () => {
+        if (angpao) angpao.classList.add('show');
+      };
+
+      if (typeof confetti !== 'function') {
+        showAngpao();
+        return;
+      }
+
+      const duration = 2500;
+      const end = Date.now() + duration;
+      const colors = ['#9B7EDE', '#F6A5C0', '#FFD166', '#B794F4', '#FF7B89'];
+
+      confetti({
+        particleCount: 90,
+        spread: 80,
+        origin: { y: 0.55 },
+        colors: colors,
+        zIndex: 99999,
+      });
+
+      (function frame() {
+        confetti({
+          particleCount: 4,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.65 },
+          colors: colors,
+          zIndex: 99999,
+        });
+        confetti({
+          particleCount: 4,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.65 },
+          colors: colors,
+          zIndex: 99999,
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      })();
+
+      // 彩帶噴灑結束後（2.5 秒），再讓 GIF 淡入出現
+      setTimeout(showAngpao, duration);
+    };
+
+    window.addEventListener('load', playCelebration);
   </script>
 </body>
 </html>
