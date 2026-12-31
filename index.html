@@ -208,10 +208,10 @@
       </div>
     </section>
 
-    <!-- Draw Video Proof Section (抽獎錄影) -->
+    <!-- Draw Video Proof Section (公平抽獎錄影見證) -->
     <section class="mb-6 rounded-3xl border border-[#EAE0FA] bg-white/95 p-5 shadow-soft sm:mb-7 sm:p-6">
       <div class="flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:flex-wrap">
-        <span class="text-xl font-bold text-[#5E42A6] sm:text-2xl">🎥 抽獎錄影：</span>
+        <span class="text-xl font-bold text-[#5E42A6] sm:text-2xl">🎥 公平抽獎錄影見證：</span>
         <div class="flex flex-wrap justify-center gap-3">
           <a
             href="https://streamable.com/oy8h2h"
@@ -357,6 +357,39 @@
     >
       <span class="floating-text">點我領獎📢要告訴我中獎編號喔</span>
     </a>
+  </div>
+
+  <!-- 查到中獎名單後自動跳出的可愛恭喜彈窗 -->
+  <div
+    id="winModal"
+    class="fixed inset-0 z-[100000] hidden items-center justify-center bg-[#3C2B63]/45 p-4 backdrop-blur-sm transition-opacity"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-sm rounded-3xl border-2 border-[#EAE0FA] bg-white p-6 text-center shadow-2xl animate-fade-in">
+      <div class="mb-2 text-5xl">🎉</div>
+      <h3 class="mb-2 text-2xl font-bold text-[#593E99]">恭喜你中獎啦！</h3>
+      <p id="winModalDesc" class="mb-5 text-base font-medium leading-relaxed text-slate-600">
+        記得記下你的<span class="font-bold text-[#7C5DC4]">中獎編號</span>，<br />現在就可以點下方按鈕去找饅頭領獎囉！
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <a
+          href="https://s.shopee.tw/3Vn06ZFzuB"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] px-6 py-3.5 text-lg font-bold text-white shadow-md shadow-[#9B7EDE]/35 transition hover:opacity-95 active:scale-95"
+        >
+          🎁 點我前往蝦皮領獎
+        </a>
+        <button
+          id="closeWinModalBtn"
+          type="button"
+          class="w-full rounded-full bg-[#F4EEFC] px-6 py-2.5 text-base font-bold text-[#6D50B0] transition hover:bg-[#E7DDF8] active:scale-95"
+        >
+          我先看名單，等下再去
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -506,6 +539,22 @@
     const cardContainer = document.getElementById('cardContainer');
     const emptyState = document.getElementById('emptyState');
 
+    const winModal = document.getElementById('winModal');
+    const winModalDesc = document.getElementById('winModalDesc');
+    const closeWinModalBtn = document.getElementById('closeWinModalBtn');
+    let popupTimer = null;
+    let lastPopupQuery = '';
+
+    const hideWinModal = () => {
+      winModal.classList.add('hidden');
+      winModal.classList.remove('flex');
+    };
+
+    closeWinModalBtn.addEventListener('click', hideWinModal);
+    winModal.addEventListener('click', (e) => {
+      if (e.target === winModal) hideWinModal();
+    });
+
     const escapeHtml = (str) =>
       String(str || '')
         .replace(/&/g, '&amp;')
@@ -556,6 +605,8 @@
           const matchPrize = activeFilter === 'ALL' || w.prize === activeFilter;
           return matchPrize && matchesQuery(w, q);
         });
+
+        clearTimeout(popupTimer);
 
         if (filtered.length === 0) {
           tableWrapper.classList.add('hidden');
@@ -614,6 +665,21 @@
         `
           )
           .join('');
+
+        // 若有輸入關鍵字且真的查到名單（1～5 筆），停頓 0.8 秒後跳出可愛恭喜彈窗
+        if (q.length >= 2 && filtered.length > 0 && filtered.length <= 5 && q !== lastPopupQuery) {
+          popupTimer = setTimeout(() => {
+            lastPopupQuery = q;
+            const first = filtered[0];
+            const idText = `#${String(first.index).padStart(3, '0')}`;
+            winModalDesc.innerHTML =
+              filtered.length === 1
+                ? `找到你的編號 <span class="rounded-md bg-[#EDE6FA] px-2 py-0.5 font-bold text-[#7C5DC4]">${idText}</span>！<br />快點下方按鈕去找饅頭領獎囉～`
+                : `找到 <span class="font-bold text-[#7C5DC4]">${filtered.length}</span> 筆符合的紀錄！<br />確認好編號就能點下方按鈕領獎囉～`;
+            winModal.classList.remove('hidden');
+            winModal.classList.add('flex');
+          }, 800);
+        }
       } catch (err) {
         console.error('渲染名單時發生錯誤：', err);
       }
@@ -641,6 +707,7 @@
     clearBtn.addEventListener('click', () => {
       searchQuery = '';
       searchInput.value = '';
+      lastPopupQuery = '';
       searchInput.focus();
       render();
     });
@@ -648,6 +715,7 @@
     resetBtn.addEventListener('click', () => {
       searchQuery = '';
       searchInput.value = '';
+      lastPopupQuery = '';
       activeFilter = 'ALL';
       updateTabStyles();
       render();
