@@ -182,14 +182,14 @@
           <span class="inline-flex items-center rounded-lg border-2 border-[#B9E2C0] bg-[#E3F5E6] px-3.5 py-0.5 text-lg font-extrabold text-[#216330] sm:rounded-xl sm:px-4 sm:py-1 sm:text-2xl">
             綠色底
           </span>
-          <span>可以直接來找我領獎</span>
+          <span>可以來找我領蝦蝦</span>
         </div>
         <span class="hidden text-slate-300 sm:inline">｜</span>
         <div class="flex flex-wrap items-center justify-center gap-2">
           <span class="inline-flex items-center rounded-lg border-2 border-[#F2D88E] bg-[#FEF4CC] px-3.5 py-0.5 text-lg font-extrabold text-[#7D5808] sm:rounded-xl sm:px-4 sm:py-1 sm:text-2xl">
             黃色底
           </span>
-          <span><span class="rounded-md bg-[#FFDD57] px-2 py-0.5 font-extrabold text-[#5C3D00] shadow-sm">完成訂單後</span> 再來找我領喔</span>
+          <span><span class="rounded-md bg-[#FFDD57] px-2 py-0.5 font-extrabold text-[#5C3D00] shadow-sm">要完成訂單</span> 再來找我領喔</span>
         </div>
       </div>
     </section>
@@ -663,89 +663,103 @@
 
     render();
 
-    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權，僅首次輕點成功解鎖後播放一次）
+    // 2 分鐘極柔和療癒鋼琴/水晶琴配樂（Web Audio API 即時合成，100% 無版權，僅首次輕點成功解鎖後播放一次）
     let audioCtx = null;
     let musicHasStarted = false;
 
-    const playTone = (ctx, freq, startTime, duration, volume, type = 'sine') => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.05);
-    };
-
-    const triggerOneMinuteMusic = (ctx) => {
+    const triggerTwoMinuteMusic = (ctx) => {
       const now = ctx.currentTime;
 
-      const N = {
-        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-        C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+      // 建立主低通濾波器，把所有聲音修得更圓潤溫柔、不刺耳
+      const masterFilter = ctx.createBiquadFilter();
+      masterFilter.type = 'lowpass';
+      masterFilter.frequency.setValueAtTime(1100, now);
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.85, now);
+
+      masterFilter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      const playSoftNote = (freq, startTime, duration, volume) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; // 全程只用最柔和的正弦波
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        // 極慢淡入 + 悠長淡出（像輕輕敲擊柔和的鋼琴鍵）
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(masterFilter);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.1);
       };
 
-      const intro = [
-        { f: N.C5, t: 0.0, d: 1.2, v: 0.07 },
-        { f: N.E5, t: 0.16, d: 1.2, v: 0.07 },
-        { f: N.G5, t: 0.32, d: 1.3, v: 0.08 },
-        { f: N.C6, t: 0.50, d: 1.6, v: 0.08 },
-        { f: N.B5, t: 1.15, d: 0.9, v: 0.05 },
-        { f: N.C6, t: 1.40, d: 2.2, v: 0.08 },
-        { f: N.E6, t: 1.65, d: 2.2, v: 0.06 },
-        { f: N.G6, t: 1.90, d: 2.4, v: 0.05 },
-      ];
-      intro.forEach((n) => playTone(ctx, n.f, now + n.t, n.d, n.v, 'sine'));
+      // 音高對照表（偏中低溫柔音域）
+      const N = {
+        C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+      };
 
-      const chords = [
-        [N.C4, N.E4, N.G4],
-        [N.A4, N.C5, N.E5],
-        [N.F4, N.A4, N.C5],
-        [N.G4, N.B4, N.D5],
+      // 溫暖的七和弦進行（每組 4 個和弦 = 16 秒）
+      const warmChords = [
+        { bass: N.C3, pad: [N.E4, N.G4, N.B4] }, // Cmaj7
+        { bass: N.A3, pad: [N.C4, N.E4, N.G4] }, // Am7
+        { bass: N.F3, pad: [N.A4, N.C5, N.E5] }, // Fmaj7
+        { bass: N.G3, pad: [N.B4, N.D5, N.E5] }, // G6
       ];
 
-      const melodyPattern = [
-        N.E5, N.G5, N.C6, N.G5,  N.E5, N.D5, N.C5, null,
-        N.C5, N.E5, N.A5, N.E5,  N.D5, N.C5, N.D5, null,
-        N.A5, N.G5, N.F5, N.E5,  N.D5, N.E5, N.F5, null,
-        N.G5, N.A5, N.B5, N.G5,  N.C6, null, N.G5, null,
+      // 慢速舒緩的旋律線（每拍 1 秒）
+      const melodyA = [
+        N.E5, null, N.D5, N.C5,   N.E5, null, N.G5, null,
+        N.F5, null, N.E5, N.D5,   N.E5, null, N.D5, null,
       ];
 
-      let cursor = 3.6;
-      const totalLoops = 3;
+      const melodyB = [
+        N.G5, null, N.E5, null,   N.A5, null, N.G5, N.E5,
+        N.F5, null, N.E5, N.C5,   N.D5, null, N.G4, null,
+      ];
 
-      for (let loop = 0; loop < totalLoops; loop++) {
-        chords.forEach((chord, cIdx) => {
+      // 1. 柔和前奏（0 ~ 4 秒）
+      [N.C4, N.E4, N.G4, N.B4, N.D5].forEach((freq, i) => {
+        playSoftNote(freq, now + i * 0.45, 4.5, 0.032);
+      });
+
+      let cursor = 3.5;
+      // 7 次 16 秒循環 = 112 秒（加上前奏與尾音總長約 120 秒 / 2 分鐘）
+      for (let loop = 0; loop < 7; loop++) {
+        warmChords.forEach((chord, cIdx) => {
           const chordStart = cursor + cIdx * 4.0;
-          chord.forEach((freq) => {
-            playTone(ctx, freq, now + chordStart, 3.8, 0.028, 'sine');
+          // 溫暖低音長音
+          playSoftNote(chord.bass, now + chordStart, 4.2, 0.04);
+          // 柔和墊底和弦
+          chord.pad.forEach((freq, pIdx) => {
+            playSoftNote(freq, now + chordStart + pIdx * 0.18, 4.0, 0.02);
           });
         });
 
-        melodyPattern.forEach((freq, mIdx) => {
+        // 依段落交替不同柔和旋律（第一圈留白當純伴奏，聽感更有層次）
+        const activeMelody = loop === 0 ? [] : (loop % 2 === 1 ? melodyA : melodyB);
+        activeMelody.forEach((freq, mIdx) => {
           if (!freq) return;
-          const noteTime = cursor + mIdx * 0.5;
-          playTone(ctx, freq, now + noteTime, 1.35, 0.055, 'triangle');
+          playSoftNote(freq, now + cursor + mIdx * 1.0, 2.8, 0.038);
         });
 
         cursor += 16.0;
       }
 
-      const outroStart = cursor;
-      [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((freq, i) => {
-        playTone(ctx, freq, now + outroStart + i * 0.35, 6.0, 0.05, 'sine');
+      // 2. 溫暖尾聲淡出（最後約 5 秒）
+      [N.C3, N.G3, N.C4, N.E4, N.G4, N.B4, N.C5].forEach((freq, i) => {
+        playSoftNote(freq, now + cursor + i * 0.4, 6.5, 0.028);
       });
     };
 
-    // 只要使用者在網頁任何地方真正「輕點」成功，就自動解鎖並播放一次 1 分鐘音樂
+    // 只要使用者在網頁任何地方真正「輕點」成功，就自動解鎖並播放一次 2 分鐘音樂
     const autoPlayOnFirstTap = () => {
       if (musicHasStarted) return;
 
@@ -756,13 +770,12 @@
         audioCtx = new AudioCtx();
       }
 
-      // 確定真的解鎖成功（running）才標記為已播放並移除監聽
       audioCtx.resume().then(() => {
         if (audioCtx.state === 'running' && !musicHasStarted) {
           musicHasStarted = true;
           window.removeEventListener('click', autoPlayOnFirstTap);
           window.removeEventListener('touchend', autoPlayOnFirstTap);
-          triggerOneMinuteMusic(audioCtx);
+          triggerTwoMinuteMusic(audioCtx);
         }
       }).catch(() => {});
     };
