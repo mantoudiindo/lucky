@@ -161,16 +161,6 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
-  <!-- 右上角 1 分鐘慶祝音樂播放／停止按鈕 -->
-  <button
-    id="soundBtn"
-    type="button"
-    class="fixed top-3 right-3 z-[9999] inline-flex items-center gap-1.5 rounded-full border border-[#EAE0FA] bg-white/95 px-3.5 py-2 text-sm font-bold text-[#7C5DC4] shadow-soft backdrop-blur-sm transition hover:bg-[#EDE6FA] active:scale-95"
-  >
-    <span id="soundIcon">🔊</span>
-    <span id="soundText">播放慶祝音樂</span>
-  </button>
-
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
     <header class="mb-4 rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-10 border border-[#EAE0FA]">
@@ -673,24 +663,16 @@
 
     render();
 
-    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權）
+    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權，僅首次輕點觸發一次）
     let audioCtx = null;
-    let isPlayingMusic = false;
-    let stopTimer = null;
-    let activeOscillators = [];
+    let musicHasStarted = false;
 
-    const soundBtn = document.getElementById('soundBtn');
-    const soundIcon = document.getElementById('soundIcon');
-    const soundText = document.getElementById('soundText');
-
-    // 建立單一柔和音符
     const playTone = (ctx, freq, startTime, duration, volume, type = 'sine') => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
 
-      // 柔和的淡入與長尾音淡出
       gain.gain.setValueAtTime(0.0001, startTime);
       gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.04);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
@@ -700,25 +682,9 @@
 
       osc.start(startTime);
       osc.stop(startTime + duration + 0.05);
-      activeOscillators.push(osc);
-    };
-
-    const stopMusic = () => {
-      isPlayingMusic = false;
-      if (stopTimer) {
-        clearTimeout(stopTimer);
-        stopTimer = null;
-      }
-      activeOscillators.forEach((osc) => {
-        try { osc.stop(); } catch (e) {}
-      });
-      activeOscillators = [];
-      if (soundIcon) soundIcon.textContent = '🔊';
-      if (soundText) soundText.textContent = '播放慶祝音樂';
     };
 
     const triggerOneMinuteMusic = (ctx) => {
-      activeOscillators = [];
       const now = ctx.currentTime;
 
       const N = {
@@ -777,21 +743,15 @@
       [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((freq, i) => {
         playTone(ctx, freq, now + outroStart + i * 0.35, 6.0, 0.05, 'sine');
       });
-
-      isPlayingMusic = true;
-      if (soundIcon) soundIcon.textContent = '⏸';
-      if (soundText) soundText.textContent = '停止音樂';
-
-      stopTimer = setTimeout(() => {
-        stopMusic();
-      }, 60000);
     };
 
-    const toggleMusic = () => {
-      if (isPlayingMusic) {
-        stopMusic();
-        return;
-      }
+    // 只要使用者在網頁任何地方第一次輕點，就自動解鎖並播放一次音樂（絕不重複觸發）
+    const autoPlayOnFirstTap = () => {
+      if (musicHasStarted) return;
+      musicHasStarted = true;
+
+      window.removeEventListener('pointerdown', autoPlayOnFirstTap);
+      window.removeEventListener('touchend', autoPlayOnFirstTap);
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -802,20 +762,6 @@
       audioCtx.resume().then(() => {
         triggerOneMinuteMusic(audioCtx);
       }).catch(() => {});
-    };
-
-    soundBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleMusic();
-    });
-
-    // 只要使用者在網頁任何地方第一次輕點（例如點搜尋框、點切換分類），就自動解鎖並播放音樂
-    const autoPlayOnFirstTap = () => {
-      if (!isPlayingMusic) {
-        toggleMusic();
-      }
-      window.removeEventListener('pointerdown', autoPlayOnFirstTap);
-      window.removeEventListener('touchend', autoPlayOnFirstTap);
     };
 
     window.addEventListener('pointerdown', autoPlayOnFirstTap, { once: true });
