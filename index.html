@@ -663,7 +663,7 @@
 
     render();
 
-    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權，僅首次輕點觸發一次）
+    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權，僅首次輕點成功解鎖後播放一次）
     let audioCtx = null;
     let musicHasStarted = false;
 
@@ -745,13 +745,9 @@
       });
     };
 
-    // 只要使用者在網頁任何地方第一次輕點，就自動解鎖並播放一次音樂（絕不重複觸發）
+    // 只要使用者在網頁任何地方真正「輕點」成功，就自動解鎖並播放一次 1 分鐘音樂
     const autoPlayOnFirstTap = () => {
       if (musicHasStarted) return;
-      musicHasStarted = true;
-
-      window.removeEventListener('pointerdown', autoPlayOnFirstTap);
-      window.removeEventListener('touchend', autoPlayOnFirstTap);
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -759,13 +755,20 @@
       if (!audioCtx) {
         audioCtx = new AudioCtx();
       }
+
+      // 確定真的解鎖成功（running）才標記為已播放並移除監聽
       audioCtx.resume().then(() => {
-        triggerOneMinuteMusic(audioCtx);
+        if (audioCtx.state === 'running' && !musicHasStarted) {
+          musicHasStarted = true;
+          window.removeEventListener('click', autoPlayOnFirstTap);
+          window.removeEventListener('touchend', autoPlayOnFirstTap);
+          triggerOneMinuteMusic(audioCtx);
+        }
       }).catch(() => {});
     };
 
-    window.addEventListener('pointerdown', autoPlayOnFirstTap, { once: true });
-    window.addEventListener('touchend', autoPlayOnFirstTap, { once: true });
+    window.addEventListener('click', autoPlayOnFirstTap);
+    window.addEventListener('touchend', autoPlayOnFirstTap);
 
     // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，按鈕上方的 GIF 淡入出現）
     const playCelebration = () => {
