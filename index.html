@@ -223,7 +223,7 @@
       <div class="flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:flex-wrap">
         <span class="text-xl font-bold text-[#5E42A6] sm:text-2xl">🎥 公平抽獎錄影見證：</span>
         <div class="flex flex-wrap justify-center gap-3">
-         <a
+          <a
             href="https://streamable.com/oy8h2h"
             target="_blank"
             rel="noopener noreferrer"
@@ -355,7 +355,7 @@
     </footer>
   </div>
 
-  <!-- 懸浮群組：GIF 在正上方 + 點我領獎 / 聊聊饅頭 在下方（兩個一起隨著螢幕滾動） -->
+  <!-- 懸浮群組：GIF 在正上方 + 點我領獎按鈕在下方（兩個一起隨著螢幕滾動） -->
   <div id="floatingWidget">
     <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
     <a
@@ -363,10 +363,9 @@
       href="https://s.shopee.tw/3Vn06ZFzuB"
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] text-center text-lg font-bold leading-snug text-white shadow-lg shadow-[#9B7EDE]/35 transition-opacity duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-[#7C5DC4]/40 active:scale-95 md:bg-gradient-to-b md:gap-1.5"
+      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] text-center text-base sm:text-lg font-bold leading-snug text-white shadow-lg shadow-[#9B7EDE]/35 transition-opacity duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-[#7C5DC4]/40 active:scale-95 md:bg-gradient-to-b md:gap-1.5"
     >
-      <span class="text-2xl sm:text-3xl">💌</span>
-      <span class="floating-text">點我領獎 / 聊聊饅頭</span>
+      <span class="floating-text">點我領獎📢要告訴我中獎編號喔</span>
     </a>
   </div>
 
@@ -809,6 +808,18 @@
       e.stopPropagation();
       toggleMusic();
     });
+
+    // 只要使用者在網頁任何地方第一次輕點（例如點搜尋框、點切換分類），就自動解鎖並播放音樂
+    const autoPlayOnFirstTap = () => {
+      if (!isPlayingMusic) {
+        toggleMusic();
+      }
+      window.removeEventListener('pointerdown', autoPlayOnFirstTap);
+      window.removeEventListener('touchend', autoPlayOnFirstTap);
+    };
+
+    window.addEventListener('pointerdown', autoPlayOnFirstTap, { once: true });
+    window.addEventListener('touchend', autoPlayOnFirstTap, { once: true });
 
     // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，按鈕上方的 GIF 淡入出現）
     const playCelebration = () => {
