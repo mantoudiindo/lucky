@@ -48,14 +48,22 @@
       overflow-x: hidden;
     }
 
-    /* 手機版懸浮按鈕固定在底部置中（輕巧膠囊），電腦版固定在右側正中間 */
-    #floatingLink {
+    /* 懸浮群組容器：GIF 在上方 + 領獎按鈕在下方，兩個一起隨螢幕滾動 */
+    #floatingWidget {
       position: fixed;
       bottom: 18px;
       left: 50%;
-      right: auto;
       transform: translateX(-50%);
       z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none; /* 空白處不擋滑動 */
+    }
+
+    /* 手機版懸浮按鈕 */
+    #floatingLink {
+      pointer-events: auto;
       flex-direction: row;
       padding: 14px 28px;
       border-radius: 9999px;
@@ -65,13 +73,17 @@
       writing-mode: horizontal-tb;
       letter-spacing: 0.04em;
     }
+
+    /* 電腦版群組固定在右側正中間 */
     @media (min-width: 768px) {
-      #floatingLink {
+      #floatingWidget {
         top: 50%;
         bottom: auto;
         left: auto;
         right: 16px;
         transform: translateY(-50%);
+      }
+      #floatingLink {
         flex-direction: column;
         padding: 20px 16px;
         border-radius: 1rem;
@@ -82,40 +94,37 @@
       }
     }
 
-    /* 懸浮置中 GIF 動畫（跟著螢幕滑動，彩帶結束後淡入出現，不擋點擊） */
-    @keyframes floatCenterFixed {
+    /* 位於按鈕正上方的 GIF 動畫（彩帶結束後淡入出現，輕輕上下飄浮） */
+    @keyframes floatAboveBtn {
       0%, 100% {
-        transform: translateX(-50%) translateY(0px);
+        transform: translateY(0px);
       }
       50% {
-        transform: translateX(-50%) translateY(-8px);
+        transform: translateY(-6px);
       }
     }
 
     #floatingAngpao {
-      position: fixed;
-      top: 26%;       /* 對應你畫的黃框位置 */
-      left: 50%;      /* 水平置中 */
-      transform: translateX(-50%) scale(0.85);
-      width: 190px;   /* 手機版寬度 */
+      width: 140px;   /* 手機版 GIF 大小，剛好配合按鈕寬度 */
       height: auto;
-      z-index: 9997;
-      pointer-events: none; /* 不擋到滑動與點擊 */
-      opacity: 0;     /* 彩帶播放期間先隱藏 */
+      margin-bottom: -6px; /* 貼近按鈕上方 */
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.85);
       transition: opacity 0.6s ease, transform 0.6s ease;
-      filter: drop-shadow(0 6px 14px rgba(124, 93, 196, 0.25));
+      filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.25));
     }
 
     #floatingAngpao.show {
       opacity: 1;
-      transform: translateX(-50%) scale(1);
-      animation: floatCenterFixed 3s ease-in-out infinite;
+      transform: scale(1);
+      animation: floatAboveBtn 3s ease-in-out infinite;
     }
 
     @media (min-width: 768px) {
       #floatingAngpao {
-        top: 24%;
-        width: 240px; /* 電腦版等比例放大 */
+        width: 130px; /* 電腦版右側窄邊比例 */
+        margin-bottom: 4px;
       }
     }
 
@@ -162,9 +171,6 @@
     <span id="soundText">播放慶祝音樂</span>
   </button>
 
-  <!-- 懸浮置中 GIF 動畫（跟著螢幕滑動，彩帶結束後淡入出現） -->
-  <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
-
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
     <header class="mb-4 rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-10 border border-[#EAE0FA]">
@@ -193,7 +199,7 @@
           <span class="inline-flex items-center rounded-lg border-2 border-[#F2D88E] bg-[#FEF4CC] px-3.5 py-0.5 text-lg font-extrabold text-[#7D5808] sm:rounded-xl sm:px-4 sm:py-1 sm:text-2xl">
             黃色底
           </span>
-          <span>要完成訂單再來找我領喔</span>
+          <span><span class="rounded-md bg-[#FFDD57] px-2 py-0.5 font-extrabold text-[#5C3D00] shadow-sm">要完成訂單</span> 再來找我領喔</span>
         </div>
       </div>
     </section>
@@ -342,24 +348,27 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-8 pb-24 text-center sm:pb-8">
+    <footer class="mt-8 pb-44 text-center sm:pb-8">
       <p class="text-base font-medium text-slate-500 sm:text-lg">
         © 2026 饅頭直播間 ‧ 本名單已進行隱私遮罩處理，網頁不含任何原始個資
       </p>
     </footer>
   </div>
 
-  <!-- Floating Action Link Button (手機版貼底橫條 / 電腦版固定在右側正中間) -->
-  <a
-    id="floatingLink"
-    href="https://s.shopee.tw/3Vn06ZFzuB"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] text-center text-lg font-bold leading-snug text-white shadow-lg shadow-[#9B7EDE]/35 transition-opacity duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-[#7C5DC4]/40 active:scale-95 md:bg-gradient-to-b md:gap-1.5"
-  >
-    <span class="text-2xl sm:text-3xl">💌</span>
-    <span class="floating-text">點我領獎 / 聊聊饅頭</span>
-  </a>
+  <!-- 懸浮群組：GIF 在正上方 + 點我領獎 / 聊聊饅頭 在下方（兩個一起隨著螢幕滾動） -->
+  <div id="floatingWidget">
+    <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
+    <a
+      id="floatingLink"
+      href="https://s.shopee.tw/3Vn06ZFzuB"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] text-center text-lg font-bold leading-snug text-white shadow-lg shadow-[#9B7EDE]/35 transition-opacity duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-[#7C5DC4]/40 active:scale-95 md:bg-gradient-to-b md:gap-1.5"
+    >
+      <span class="text-2xl sm:text-3xl">💌</span>
+      <span class="floating-text">點我領獎 / 聊聊饅頭</span>
+    </a>
+  </div>
 
   <script>
     /**
@@ -713,14 +722,12 @@
       activeOscillators = [];
       const now = ctx.currentTime;
 
-      // 常用音高對照表 (C 大調，聽起來最溫暖喜氣)
       const N = {
         C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
         C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
         C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
       };
 
-      // 1. 開頭 0~4 秒：慶祝中獎上行琶音
       const intro = [
         { f: N.C5, t: 0.0, d: 1.2, v: 0.07 },
         { f: N.E5, t: 0.16, d: 1.2, v: 0.07 },
@@ -733,15 +740,13 @@
       ];
       intro.forEach((n) => playTone(ctx, n.f, now + n.t, n.d, n.v, 'sine'));
 
-      // 2. 主歌溫暖和弦循環（4 秒 ~ 60 秒，共 3 次 16 秒樂句，總長剛好約 60 秒）
       const chords = [
-        [N.C4, N.E4, N.G4], // C
-        [N.A4, N.C5, N.E5], // Am (輕柔)
-        [N.F4, N.A4, N.C5], // F
-        [N.G4, N.B4, N.D5], // G
+        [N.C4, N.E4, N.G4],
+        [N.A4, N.C5, N.E5],
+        [N.F4, N.A4, N.C5],
+        [N.G4, N.B4, N.D5],
       ];
 
-      // 可愛輕柔的音樂盒主旋律（每拍 0.5 秒）
       const melodyPattern = [
         N.E5, N.G5, N.C6, N.G5,  N.E5, N.D5, N.C5, null,
         N.C5, N.E5, N.A5, N.E5,  N.D5, N.C5, N.D5, null,
@@ -769,7 +774,6 @@
         cursor += 16.0;
       }
 
-      // 3. 尾聲收尾和弦（柔和淡出）
       const outroStart = cursor;
       [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((freq, i) => {
         playTone(ctx, freq, now + outroStart + i * 0.35, 6.0, 0.05, 'sine');
@@ -779,7 +783,6 @@
       if (soundIcon) soundIcon.textContent = '⏸';
       if (soundText) soundText.textContent = '停止音樂';
 
-      // 60 秒後自動恢復按鈕狀態
       stopTimer = setTimeout(() => {
         stopMusic();
       }, 60000);
@@ -802,13 +805,12 @@
       }).catch(() => {});
     };
 
-    // 右上角按鈕點擊切換播放／停止
     soundBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleMusic();
     });
 
-    // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，置中 GIF 淡入並跟著螢幕滑動）
+    // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，按鈕上方的 GIF 淡入出現）
     const playCelebration = () => {
       const angpao = document.getElementById('floatingAngpao');
       const showAngpao = () => {
@@ -855,7 +857,6 @@
         }
       })();
 
-      // 彩帶噴灑結束後（2.5 秒），再讓置中的 GIF 淡入出現
       setTimeout(showAngpao, duration);
     };
 
