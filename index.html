@@ -82,34 +82,39 @@
       }
     }
 
-    /* 置中插圖動畫（位於標題卡與訂單規則卡之間，彩帶結束後淡入出現） */
-    @keyframes floatCenter {
+    /* 懸浮置中 GIF 動畫（跟著螢幕滑動，彩帶結束後淡入出現，不擋點擊） */
+    @keyframes floatCenterFixed {
       0%, 100% {
-        transform: translateY(0px);
+        transform: translateX(-50%) translateY(0px);
       }
       50% {
-        transform: translateY(-6px);
+        transform: translateX(-50%) translateY(-8px);
       }
     }
 
     #floatingAngpao {
-      width: 190px; /* 手機版寬度，剛好填滿兩張卡片中間 */
+      position: fixed;
+      top: 26%;       /* 對應你畫的黃框位置 */
+      left: 50%;      /* 水平置中 */
+      transform: translateX(-50%) scale(0.85);
+      width: 190px;   /* 手機版寬度 */
       height: auto;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.85);
+      z-index: 9997;
+      pointer-events: none; /* 不擋到滑動與點擊 */
+      opacity: 0;     /* 彩帶播放期間先隱藏 */
       transition: opacity 0.6s ease, transform 0.6s ease;
-      filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.18));
+      filter: drop-shadow(0 6px 14px rgba(124, 93, 196, 0.25));
     }
 
     #floatingAngpao.show {
       opacity: 1;
-      transform: scale(1);
-      animation: floatCenter 3s ease-in-out infinite;
+      transform: translateX(-50%) scale(1);
+      animation: floatCenterFixed 3s ease-in-out infinite;
     }
 
     @media (min-width: 768px) {
       #floatingAngpao {
+        top: 24%;
         width: 240px; /* 電腦版等比例放大 */
       }
     }
@@ -147,9 +152,22 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
+  <!-- 右上角 1 分鐘慶祝音樂播放／停止按鈕 -->
+  <button
+    id="soundBtn"
+    type="button"
+    class="fixed top-3 right-3 z-[9999] inline-flex items-center gap-1.5 rounded-full border border-[#EAE0FA] bg-white/95 px-3.5 py-2 text-sm font-bold text-[#7C5DC4] shadow-soft backdrop-blur-sm transition hover:bg-[#EDE6FA] active:scale-95"
+  >
+    <span id="soundIcon">🔊</span>
+    <span id="soundText">播放慶祝音樂</span>
+  </button>
+
+  <!-- 懸浮置中 GIF 動畫（跟著螢幕滑動，彩帶結束後淡入出現） -->
+  <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
+
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
-    <header class="rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:p-10 border border-[#EAE0FA]">
+    <header class="mb-4 rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-10 border border-[#EAE0FA]">
       <h1 class="mb-3 text-3xl font-bold leading-snug tracking-tight text-[#593E99] sm:text-5xl md:text-6xl">
         <span class="block">🎉 饅頭20.27中獎名單</span>
         <span class="mt-1.5 block text-2xl sm:text-4xl md:text-5xl">✨加碼30位小確幸</span>
@@ -159,11 +177,6 @@
         <span class="mt-1 block">感謝大家的熱情參與 ❤️</span>
       </p>
     </header>
-
-    <!-- 置中插圖區塊（黃框位置：兩張卡片之間，彩帶結束後淡入出現） -->
-    <div class="flex justify-center items-center my-2 sm:my-3 min-h-[84px] sm:min-h-[104px]">
-      <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
-    </div>
 
     <!-- Claim Rules Notice Banner (Green / Yellow Order ID Legend) -->
     <section class="mb-4 rounded-3xl border-2 border-[#E2D6FA] bg-white p-5 shadow-soft sm:mb-7 sm:p-7">
@@ -458,9 +471,7 @@
       ["🧧 新年暖心小紅包", "Na**12", "na**12", "261201****1RA6", "green"]
     ];
 
-    // 轉換成結構化物件陣列並預先建立模糊比對正規表達式
     const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
     const buildMaskedRegex = (maskedStr) => {
       const pattern = maskedStr
         .split(/\*+/)
@@ -485,11 +496,9 @@
       };
     });
 
-    // 狀態管理
     let activeFilter = 'ALL';
     let searchQuery = '';
 
-    // DOM 元素
     const searchInput = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearBtn');
     const resetBtn = document.getElementById('resetBtn');
@@ -499,7 +508,6 @@
     const cardContainer = document.getElementById('cardContainer');
     const emptyState = document.getElementById('emptyState');
 
-    // HTML 跳脫防 XSS
     const escapeHtml = (str) =>
       String(str || '')
         .replace(/&/g, '&amp;')
@@ -508,7 +516,6 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-    // 獎項標籤配色
     const getPrizeBadgeClass = (prize) => {
       if (prize.includes('20.27蝦')) {
         return 'bg-[#FDECEF] text-[#B84A62] border border-[#F8D0D8]';
@@ -516,18 +523,15 @@
       return 'bg-[#FFF3E6] text-[#B5651D] border border-[#FBE0C3]';
     };
 
-    // 訂單編號標籤配色（依據真實綠底/黃底狀態）
     const getOrderBadgeClass = (status) => {
       return status === 'yellow'
         ? 'bg-[#FEF4CC] text-[#7D5808] border border-[#F2D88E]'
         : 'bg-[#E3F5E6] text-[#216330] border border-[#B9E2C0]';
     };
 
-    // 核心搜尋：精準比對 + 頭尾符合的模糊比對
     const matchesQuery = (winner, rawQuery) => {
       const q = rawQuery.trim().toLowerCase();
       if (!q) return true;
-
       if (
         winner.social.toLowerCase().includes(q) ||
         winner.shopee.toLowerCase().includes(q) ||
@@ -535,7 +539,6 @@
       ) {
         return true;
       }
-
       if (
         winner.socialRegex.test(q) ||
         winner.shopeeRegex.test(q) ||
@@ -543,11 +546,9 @@
       ) {
         return true;
       }
-
       return false;
     };
 
-    // 渲染名單
     const render = () => {
       try {
         const q = searchQuery.trim();
@@ -570,7 +571,6 @@
         tableWrapper.classList.add('hidden', 'md:block');
         cardContainer.classList.remove('hidden');
 
-        // 桌機表格 HTML（獎項與訂單編號皆已置中）
         tableBody.innerHTML = filtered
           .map(
             (w) => `
@@ -593,24 +593,20 @@
           )
           .join('');
 
-        // 手機版左右雙欄卡片（一排兩筆中獎資料）
         cardContainer.innerHTML = filtered
           .map(
             (w) => `
           <article class="flex flex-col justify-between rounded-2xl bg-white p-2.5 shadow-card border border-[#EAE0FA] animate-fade-in min-w-0">
-            <!-- 第一行：編號 + 獎項小標籤 -->
             <div class="flex items-center justify-between gap-1 mb-1.5">
               <span class="text-xs font-bold text-[#8E70D4]">#${String(w.index).padStart(3, '0')}</span>
               <span class="rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${getPrizeBadgeClass(w.prize)}">
                 ${escapeHtml(w.shortPrize)}
               </span>
             </div>
-            <!-- 第二行 & 第三行：社群名稱 + 蝦皮帳號 -->
             <div class="text-center my-1 min-w-0">
               <div class="text-lg font-bold text-slate-800 leading-tight truncate">${escapeHtml(w.social)}</div>
               <div class="text-sm font-bold text-slate-500 leading-tight mt-0.5 truncate">${escapeHtml(w.shopee)}</div>
             </div>
-            <!-- 第四行：置中綠/黃底訂單編號 -->
             <div class="mt-2 flex justify-center">
               <span class="w-full text-center rounded-lg px-1 py-1 font-mono text-[12px] font-extrabold tracking-tight ${getOrderBadgeClass(w.status)}">
                 ${escapeHtml(w.orderId)}
@@ -625,7 +621,6 @@
       }
     };
 
-    // 更新篩選按鈕樣式
     const updateTabStyles = () => {
       const buttons = filterTabs.querySelectorAll('.tab-btn');
       buttons.forEach((btn) => {
@@ -640,7 +635,6 @@
       });
     };
 
-    // 事件綁定
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
       render();
@@ -669,78 +663,153 @@
       render();
     });
 
-    // 初始渲染
     render();
 
-    // 柔和恭喜中獎音效（使用 Web Audio API 即時合成，約 5 秒，100% 無版權問題）
-    let soundPlayed = false;
-    const playSoftChime = () => {
-      if (soundPlayed) return;
+    // 1 分鐘柔和慶祝音樂盒配樂（Web Audio API 即時合成，100% 無版權）
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let stopTimer = null;
+    let activeOscillators = [];
+
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundText = document.getElementById('soundText');
+
+    // 建立單一柔和音符
+    const playTone = (ctx, freq, startTime, duration, volume, type = 'sine') => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      // 柔和的淡入與長尾音淡出
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+      activeOscillators.push(osc);
+    };
+
+    const stopMusic = () => {
+      isPlayingMusic = false;
+      if (stopTimer) {
+        clearTimeout(stopTimer);
+        stopTimer = null;
+      }
+      activeOscillators.forEach((osc) => {
+        try { osc.stop(); } catch (e) {}
+      });
+      activeOscillators = [];
+      if (soundIcon) soundIcon.textContent = '🔊';
+      if (soundText) soundText.textContent = '播放慶祝音樂';
+    };
+
+    const triggerOneMinuteMusic = (ctx) => {
+      activeOscillators = [];
+      const now = ctx.currentTime;
+
+      // 常用音高對照表 (C 大調，聽起來最溫暖喜氣)
+      const N = {
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+      };
+
+      // 1. 開頭 0~4 秒：慶祝中獎上行琶音
+      const intro = [
+        { f: N.C5, t: 0.0, d: 1.2, v: 0.07 },
+        { f: N.E5, t: 0.16, d: 1.2, v: 0.07 },
+        { f: N.G5, t: 0.32, d: 1.3, v: 0.08 },
+        { f: N.C6, t: 0.50, d: 1.6, v: 0.08 },
+        { f: N.B5, t: 1.15, d: 0.9, v: 0.05 },
+        { f: N.C6, t: 1.40, d: 2.2, v: 0.08 },
+        { f: N.E6, t: 1.65, d: 2.2, v: 0.06 },
+        { f: N.G6, t: 1.90, d: 2.4, v: 0.05 },
+      ];
+      intro.forEach((n) => playTone(ctx, n.f, now + n.t, n.d, n.v, 'sine'));
+
+      // 2. 主歌溫暖和弦循環（4 秒 ~ 60 秒，共 3 次 16 秒樂句，總長剛好約 60 秒）
+      const chords = [
+        [N.C4, N.E4, N.G4], // C
+        [N.A4, N.C5, N.E5], // Am (輕柔)
+        [N.F4, N.A4, N.C5], // F
+        [N.G4, N.B4, N.D5], // G
+      ];
+
+      // 可愛輕柔的音樂盒主旋律（每拍 0.5 秒）
+      const melodyPattern = [
+        N.E5, N.G5, N.C6, N.G5,  N.E5, N.D5, N.C5, null,
+        N.C5, N.E5, N.A5, N.E5,  N.D5, N.C5, N.D5, null,
+        N.A5, N.G5, N.F5, N.E5,  N.D5, N.E5, N.F5, null,
+        N.G5, N.A5, N.B5, N.G5,  N.C6, null, N.G5, null,
+      ];
+
+      let cursor = 3.6;
+      const totalLoops = 3;
+
+      for (let loop = 0; loop < totalLoops; loop++) {
+        chords.forEach((chord, cIdx) => {
+          const chordStart = cursor + cIdx * 4.0;
+          chord.forEach((freq) => {
+            playTone(ctx, freq, now + chordStart, 3.8, 0.028, 'sine');
+          });
+        });
+
+        melodyPattern.forEach((freq, mIdx) => {
+          if (!freq) return;
+          const noteTime = cursor + mIdx * 0.5;
+          playTone(ctx, freq, now + noteTime, 1.35, 0.055, 'triangle');
+        });
+
+        cursor += 16.0;
+      }
+
+      // 3. 尾聲收尾和弦（柔和淡出）
+      const outroStart = cursor;
+      [N.C4, N.E4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((freq, i) => {
+        playTone(ctx, freq, now + outroStart + i * 0.35, 6.0, 0.05, 'sine');
+      });
+
+      isPlayingMusic = true;
+      if (soundIcon) soundIcon.textContent = '⏸';
+      if (soundText) soundText.textContent = '停止音樂';
+
+      // 60 秒後自動恢復按鈕狀態
+      stopTimer = setTimeout(() => {
+        stopMusic();
+      }, 60000);
+    };
+
+    const toggleMusic = () => {
+      if (isPlayingMusic) {
+        stopMusic();
+        return;
+      }
+
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
 
-      try {
-        const ctx = new AudioCtx();
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        // 如果還是被瀏覽器阻擋自動播放，等使用者第一次點擊螢幕時再觸發
-        if (ctx.state === 'suspended') {
-          const unlock = () => {
-            if (!soundPlayed) {
-              ctx.resume().then(() => {
-                if (!soundPlayed) triggerMelody(ctx);
-              });
-            }
-            window.removeEventListener('pointerdown', unlock);
-          };
-          window.addEventListener('pointerdown', unlock, { once: true });
-          return;
-        }
-        triggerMelody(ctx);
-      } catch (e) {
-        console.warn('音效播放失敗：', e);
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
       }
+      audioCtx.resume().then(() => {
+        triggerOneMinuteMusic(audioCtx);
+      }).catch(() => {});
     };
 
-    const triggerMelody = (ctx) => {
-      soundPlayed = true;
-      const now = ctx.currentTime;
+    // 右上角按鈕點擊切換播放／停止
+    soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
 
-      // 柔和的音樂盒／豎琴上行和弦（總長約 5 秒）
-      const notes = [
-        { freq: 523.25, time: 0.0, dur: 1.6, vol: 0.08 },  // C5
-        { freq: 659.25, time: 0.22, dur: 1.6, vol: 0.08 }, // E5
-        { freq: 783.99, time: 0.44, dur: 1.8, vol: 0.09 }, // G5
-        { freq: 1046.5, time: 0.68, dur: 2.0, vol: 0.09 }, // C6
-        { freq: 987.77, time: 1.35, dur: 1.4, vol: 0.06 }, // B5
-        { freq: 1046.5, time: 1.65, dur: 2.8, vol: 0.10 }, // C6
-        { freq: 1318.5, time: 1.95, dur: 2.8, vol: 0.08 }, // E6
-        { freq: 1567.98, time: 2.25, dur: 2.75, vol: 0.07 }, // G6 (尾音延伸到 5 秒)
-      ];
-
-      notes.forEach(({ freq, time, dur, vol }) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine'; // 正弦波，音色最圓潤柔和不刺耳
-        osc.frequency.setValueAtTime(freq, now + time);
-
-        gain.gain.setValueAtTime(0.0001, now + time);
-        gain.gain.exponentialRampToValueAtTime(vol, now + time + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + time + dur);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now + time);
-        osc.stop(now + time + dur + 0.05);
-      });
-    };
-
-    // 一進網頁自動播放滿版慶祝彩帶與柔和音效（2.5 秒結束後，再讓中間 GIF 淡入出現）
+    // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，置中 GIF 淡入並跟著螢幕滑動）
     const playCelebration = () => {
-      playSoftChime();
-
       const angpao = document.getElementById('floatingAngpao');
       const showAngpao = () => {
         if (angpao) angpao.classList.add('show');
@@ -786,7 +855,7 @@
         }
       })();
 
-      // 彩帶噴灑結束後（2.5 秒），再讓中間的 GIF 淡入出現
+      // 彩帶噴灑結束後（2.5 秒），再讓置中的 GIF 淡入出現
       setTimeout(showAngpao, duration);
     };
 
