@@ -80,6 +80,36 @@
       }
     }
 
+    /* 左上角懸浮 GIF 動畫（跟著螢幕滑動，不擋點擊） */
+    @keyframes floatTopLeft {
+      0%, 100% {
+        transform: translateY(0px) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(2deg);
+      }
+    }
+
+    #floatingAngpao {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: 64px; /* 手機版大小 */
+      height: auto;
+      z-index: 9998;
+      pointer-events: none; /* 不擋到點擊與滑動 */
+      animation: floatTopLeft 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.2));
+    }
+
+    @media (min-width: 768px) {
+      #floatingAngpao {
+        top: 18px;
+        left: 18px;
+        width: 96px; /* 電腦版大小 */
+      }
+    }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
@@ -113,6 +143,9 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
+  <!-- 左上角懸浮動畫 -->
+  <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
+
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
     <header class="mb-4 rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-10 border border-[#EAE0FA]">
