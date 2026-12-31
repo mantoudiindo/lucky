@@ -325,7 +325,7 @@
         <div class="mb-3 text-6xl">🐰</div>
         <h2 class="mb-2 text-3xl font-bold text-[#5E42A6]">找不到符合的中獎紀錄</h2>
         <p class="mb-6 text-xl text-slate-600">
-          試著輸入更短的關鍵字（例如訂單後 4 碼），或確認有沒有切換到正確的獎項分類喔！
+          試著輸入訂單後4碼查詢
         </p>
         <button
           id="resetBtn"
@@ -666,7 +666,7 @@
           )
           .join('');
 
-        // 若有輸入關鍵字且真的查到名單（1～5 筆），停頓 0.8 秒後跳出可愛恭喜彈窗
+        // 若有輸入關鍵字且真的查到名單（1～5 筆），停頓 5 秒後跳出可愛恭喜彈窗
         if (q.length >= 2 && filtered.length > 0 && filtered.length <= 5 && q !== lastPopupQuery) {
           popupTimer = setTimeout(() => {
             lastPopupQuery = q;
@@ -678,7 +678,7 @@
                 : `找到 <span class="font-bold text-[#7C5DC4]">${filtered.length}</span> 筆符合的紀錄！<br />確認好編號就能點下方按鈕領獎囉～`;
             winModal.classList.remove('hidden');
             winModal.classList.add('flex');
-          }, 800);
+          }, 5000);
         }
       } catch (err) {
         console.error('渲染名單時發生錯誤：', err);
