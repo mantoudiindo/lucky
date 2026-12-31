@@ -158,6 +158,24 @@
     .animate-fade-in {
       animation: fadeInUp 0.25s ease-out forwards;
     }
+
+    /* 領獎按鈕柔和呼吸發光動畫 */
+    @keyframes btnGlowPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 14px rgba(155, 126, 222, 0.45), 0 0 0 0 rgba(183, 148, 244, 0.55);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 6px 22px rgba(124, 93, 196, 0.65), 0 0 0 10px rgba(183, 148, 244, 0);
+      }
+    }
+    .btn-glow-pulse {
+      animation: btnGlowPulse 1.8s ease-in-out infinite;
+    }
+    .btn-glow-pulse:hover {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
@@ -248,7 +266,7 @@
           type="text"
           inputmode="search"
           autocomplete="off"
-          placeholder="輸入蝦皮帳號查詢"
+          placeholder="輸入蝦皮帳號或訂單後4碼查詢"
           class="w-full rounded-2xl border-2 border-[#E6DCF8] bg-[#FAF7FE] py-3.5 pl-12 pr-12 text-lg font-medium text-slate-800 placeholder-slate-400 transition-all duration-200 focus:border-[#9B7EDE] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#9B7EDE]/15 sm:py-4 sm:pl-14 sm:pr-14 sm:text-2xl"
         />
         <!-- Clear Button -->
@@ -377,7 +395,7 @@
           href="https://s.shopee.tw/3Vn06ZFzuB"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] px-6 py-3.5 text-lg font-bold text-white shadow-md shadow-[#9B7EDE]/35 transition hover:opacity-95 active:scale-95"
+          class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#9B7EDE] to-[#B794F4] px-6 py-3.5 text-lg font-bold text-white shadow-md shadow-[#9B7EDE]/35 transition hover:opacity-95 active:scale-95 btn-glow-pulse"
         >
           🎁 點我前往蝦皮領獎
         </a>
@@ -521,8 +539,8 @@
         shopee,
         orderId,
         status,
-        socialRegex: buildMaskedRegex(social),
-        shopeeRegex: buildMaskedRegex(shopee),
+        // 支援多個蝦皮帳號用頓號「、」或逗號分開時，單獨搜其中一個也能找到
+        shopeeRegexList: shopee.split(/[、,，\s]+/).filter(Boolean).map(buildMaskedRegex),
         orderRegex: buildMaskedRegex(orderId),
       };
     });
@@ -579,16 +597,15 @@
     const matchesQuery = (winner, rawQuery) => {
       const q = rawQuery.trim().toLowerCase();
       if (!q) return true;
+      // 只比對「蝦皮名稱」與「中獎訂單編號」（不含社群名稱）
       if (
-        winner.social.toLowerCase().includes(q) ||
         winner.shopee.toLowerCase().includes(q) ||
         winner.orderId.toLowerCase().includes(q)
       ) {
         return true;
       }
       if (
-        winner.socialRegex.test(q) ||
-        winner.shopeeRegex.test(q) ||
+        winner.shopeeRegexList.some((regex) => regex.test(q)) ||
         winner.orderRegex.test(q)
       ) {
         return true;
