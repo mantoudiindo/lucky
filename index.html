@@ -82,41 +82,35 @@
       }
     }
 
-    /* 左側懸浮 GIF 動畫（彩帶結束後淡入出現，位置與大小不變） */
-    @keyframes floatTopLeft {
+    /* 置中插圖動畫（位於標題卡與訂單規則卡之間，彩帶結束後淡入出現） */
+    @keyframes floatCenter {
       0%, 100% {
-        transform: translateY(0px) rotate(-2deg);
+        transform: translateY(0px);
       }
       50% {
-        transform: translateY(-8px) rotate(2deg);
+        transform: translateY(-6px);
       }
     }
 
     #floatingAngpao {
-      position: fixed;
-      top: 32%;       /* 往下移到「感謝大家的熱情參與」左邊的黑框位置 */
-      left: 4px;      /* 貼齊螢幕最左側 */
-      width: 132px;   /* 手機版放大成黑框的大小 */
+      width: 190px; /* 手機版寬度，剛好填滿兩張卡片中間 */
       height: auto;
-      z-index: 9998;
-      pointer-events: none; /* 不擋到點擊與滑動 */
-      opacity: 0;     /* 一開始先隱藏 */
+      pointer-events: none;
+      opacity: 0;
       transform: scale(0.85);
-      transition: opacity 0.6s ease, transform 0.6s ease; /* 出現時的淡入放大動畫 */
-      filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.2));
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      filter: drop-shadow(0 4px 10px rgba(124, 93, 196, 0.18));
     }
 
     #floatingAngpao.show {
       opacity: 1;
       transform: scale(1);
-      animation: floatTopLeft 3s ease-in-out infinite; /* 出現後開始上下飄浮搖擺 */
+      animation: floatCenter 3s ease-in-out infinite;
     }
 
     @media (min-width: 768px) {
       #floatingAngpao {
-        top: 28%;
-        left: 20px;
-        width: 160px; /* 電腦版等比例放大 */
+        width: 240px; /* 電腦版等比例放大 */
       }
     }
 
@@ -153,12 +147,9 @@
   </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#E2D6FA] selection:text-[#5B3EA8]">
-  <!-- 左側懸浮動畫（彩帶結束後淡入） -->
-  <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
-
   <div class="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-10 lg:px-8">
     <!-- Header Section -->
-    <header class="mb-4 rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:mb-7 sm:p-10 border border-[#EAE0FA]">
+    <header class="rounded-3xl bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:p-10 border border-[#EAE0FA]">
       <h1 class="mb-3 text-3xl font-bold leading-snug tracking-tight text-[#593E99] sm:text-5xl md:text-6xl">
         <span class="block">🎉 饅頭20.27中獎名單</span>
         <span class="mt-1.5 block text-2xl sm:text-4xl md:text-5xl">✨加碼30位小確幸</span>
@@ -168,6 +159,11 @@
         <span class="mt-1 block">感謝大家的熱情參與 ❤️</span>
       </p>
     </header>
+
+    <!-- 置中插圖區塊（黃框位置：兩張卡片之間，彩帶結束後淡入出現） -->
+    <div class="flex justify-center items-center my-2 sm:my-3 min-h-[84px] sm:min-h-[104px]">
+      <img id="floatingAngpao" src="./angpaogif.gif" alt="紅包動畫" />
+    </div>
 
     <!-- Claim Rules Notice Banner (Green / Yellow Order ID Legend) -->
     <section class="mb-4 rounded-3xl border-2 border-[#E2D6FA] bg-white p-5 shadow-soft sm:mb-7 sm:p-7">
@@ -676,8 +672,75 @@
     // 初始渲染
     render();
 
-    // 一進網頁自動播放滿版慶祝彩帶（2.5 秒結束後，再讓左側 GIF 淡入出現）
+    // 柔和恭喜中獎音效（使用 Web Audio API 即時合成，約 5 秒，100% 無版權問題）
+    let soundPlayed = false;
+    const playSoftChime = () => {
+      if (soundPlayed) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      try {
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        // 如果還是被瀏覽器阻擋自動播放，等使用者第一次點擊螢幕時再觸發
+        if (ctx.state === 'suspended') {
+          const unlock = () => {
+            if (!soundPlayed) {
+              ctx.resume().then(() => {
+                if (!soundPlayed) triggerMelody(ctx);
+              });
+            }
+            window.removeEventListener('pointerdown', unlock);
+          };
+          window.addEventListener('pointerdown', unlock, { once: true });
+          return;
+        }
+        triggerMelody(ctx);
+      } catch (e) {
+        console.warn('音效播放失敗：', e);
+      }
+    };
+
+    const triggerMelody = (ctx) => {
+      soundPlayed = true;
+      const now = ctx.currentTime;
+
+      // 柔和的音樂盒／豎琴上行和弦（總長約 5 秒）
+      const notes = [
+        { freq: 523.25, time: 0.0, dur: 1.6, vol: 0.08 },  // C5
+        { freq: 659.25, time: 0.22, dur: 1.6, vol: 0.08 }, // E5
+        { freq: 783.99, time: 0.44, dur: 1.8, vol: 0.09 }, // G5
+        { freq: 1046.5, time: 0.68, dur: 2.0, vol: 0.09 }, // C6
+        { freq: 987.77, time: 1.35, dur: 1.4, vol: 0.06 }, // B5
+        { freq: 1046.5, time: 1.65, dur: 2.8, vol: 0.10 }, // C6
+        { freq: 1318.5, time: 1.95, dur: 2.8, vol: 0.08 }, // E6
+        { freq: 1567.98, time: 2.25, dur: 2.75, vol: 0.07 }, // G6 (尾音延伸到 5 秒)
+      ];
+
+      notes.forEach(({ freq, time, dur, vol }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; // 正弦波，音色最圓潤柔和不刺耳
+        osc.frequency.setValueAtTime(freq, now + time);
+
+        gain.gain.setValueAtTime(0.0001, now + time);
+        gain.gain.exponentialRampToValueAtTime(vol, now + time + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + time + dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + time);
+        osc.stop(now + time + dur + 0.05);
+      });
+    };
+
+    // 一進網頁自動播放滿版慶祝彩帶與柔和音效（2.5 秒結束後，再讓中間 GIF 淡入出現）
     const playCelebration = () => {
+      playSoftChime();
+
       const angpao = document.getElementById('floatingAngpao');
       const showAngpao = () => {
         if (angpao) angpao.classList.add('show');
@@ -723,7 +786,7 @@
         }
       })();
 
-      // 彩帶噴灑結束後（2.5 秒），再讓 GIF 淡入出現
+      // 彩帶噴灑結束後（2.5 秒），再讓中間的 GIF 淡入出現
       setTimeout(showAngpao, duration);
     };
 
